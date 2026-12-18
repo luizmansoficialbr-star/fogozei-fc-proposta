@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operação Manto — Fogozei FC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#0B0B0D;--bg2:#141418;--line:#26262d;--or:#FF5A00;--or2:#FF7A29;--tx:#F4F4F5;--mut:#A1A1AA}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--tx);font-family:Inter,system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.bebas{font-family:'Bebas Neue',Impact,sans-serif;font-weight:400;letter-spacing:.02em;line-height:1}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+section{padding:72px 0}
+h2{font-size:clamp(34px,6vw,56px);margin-bottom:12px}
+.lead{color:var(--mut);max-width:62ch;margin-bottom:36px}
+.or{color:var(--or)}
+.btn{display:inline-block;background:linear-gradient(135deg,var(--or),var(--or2));color:#fff;border:0;border-radius:6px;padding:15px 28px;font:400 22px 'Bebas Neue',sans-serif;letter-spacing:.06em;cursor:pointer;text-decoration:none;transition:transform .15s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(255,90,0,.35)}
+.btn.ghost{background:transparent;border:1px solid var(--or);color:var(--or2)}
+:focus-visible{outline:2px solid var(--or2);outline-offset:3px}
+/* logo fallback */
+.logo-fb{display:none;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--or),var(--or2));color:#0B0B0D;font-family:'Bebas Neue';border-radius:50%;border:3px solid #fff2}
+/* hero */
+.hero{min-height:92vh;display:flex;align-items:center;text-align:center;background:radial-gradient(ellipse at 50% 0%,rgba(255,90,0,.28),transparent 60%),var(--bg);border-bottom:4px solid var(--or)}
+.hero .logo{width:150px;height:150px;object-fit:contain;margin:0 auto 24px;display:block}
+.hero .logo-fb{width:150px;height:150px;font-size:42px;margin:0 auto 24px;line-height:.9;text-align:center}
+.hero h1{font-size:clamp(52px,12vw,128px)}
+.hero p{color:var(--mut);max-width:56ch;margin:20px auto 32px;font-size:18px}
+.stats{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:36px}
+.stat{border:1px solid var(--line);background:var(--bg2);padding:12px 22px;border-radius:6px}
+.stat b{display:block;font:400 32px 'Bebas Neue';color:var(--or2)}
+.stat span{font-size:13px;color:var(--mut)}
+/* modelo */
+.alt{background:var(--bg2)}
+.grid{display:grid;gap:18px}
+.g3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:26px}
+.alt .card{background:var(--bg)}
+.card h3{font-size:28px;margin-bottom:10px}
+.card p,.card li{color:var(--mut);font-size:15px}
+.card ul{list-style:none;margin-top:12px}
+.card li{padding:6px 0 6px 22px;position:relative}
+.card li:before{content:"";position:absolute;left:0;top:14px;width:10px;height:3px;background:var(--or)}
+.card li.no:before{background:#71717a}
+.days{display:flex;align-items:stretch;gap:0;margin-top:28px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.days div{flex:1;padding:18px;background:var(--bg2);font-size:14px;color:var(--mut)}
+.days div b{display:block;font:400 26px 'Bebas Neue';color:#fff;margin-bottom:4px}
+.days div:nth-child(2){background:linear-gradient(135deg,var(--or),var(--or2));color:#1a0a00}
+.days div:nth-child(2) b{color:#0B0B0D}
+@media(max-width:700px){.days{flex-direction:column}}
+/* chart */
+.chartbox{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:20px;height:420px}
+.tbl{width:100%;border-collapse:collapse;margin-top:20px;font-size:14px}
+.tbl th,.tbl td{padding:10px 8px;text-align:right;border-bottom:1px solid var(--line)}
+.tbl th:first-child,.tbl td:first-child{text-align:left}
+.tbl th{color:var(--mut);font-weight:500}
+.tbl td.l{color:var(--or2);font-weight:700}
+.scroll{overflow-x:auto}
+/* logistica */
+.opt{position:relative}
+.opt.rec{border:2px solid var(--or);background:linear-gradient(180deg,rgba(255,90,0,.14),var(--bg2) 60%);transform:translateY(-6px)}
+.alt .opt.rec{background:linear-gradient(180deg,rgba(255,90,0,.14),var(--bg) 60%)}
+.tag{position:absolute;top:-13px;left:20px;background:var(--or);color:#0B0B0D;font:400 18px 'Bebas Neue';padding:3px 14px;border-radius:4px;letter-spacing:.06em}
+.meter{display:flex;gap:6px;align-items:center;margin-top:14px;font-size:13px;color:var(--mut)}
+.meter i{width:26px;height:6px;border-radius:3px;background:var(--line)}
+.meter i.on{background:var(--or)}
+/* timeline */
+.tl{display:grid;grid-template-columns:repeat(5,1fr);gap:0;counter-reset:s;position:relative}
+.tl li{list-style:none;text-align:center;padding:0 8px;position:relative}
+.tl li:before{counter-increment:s;content:counter(s);display:flex;align-items:center;justify-content:center;width:52px;height:52px;margin:0 auto 14px;border-radius:50%;background:var(--bg);border:2px solid var(--or);font:400 26px 'Bebas Neue';color:var(--or2);position:relative;z-index:1}
+.tl li:after{content:"";position:absolute;top:26px;left:50%;width:100%;height:2px;background:var(--or);opacity:.4}
+.tl li:last-child:after{display:none}
+.tl li:last-child:before{background:var(--or);color:#0B0B0D}
+.tl b{display:block;font-size:15px}
+.tl span{font-size:13px;color:var(--mut)}
+@media(max-width:760px){.tl{grid-template-columns:1fr;gap:22px}.tl li{display:flex;gap:16px;text-align:left;padding:0}.tl li:before{margin:0;flex:none}.tl li:after{display:none}}
+/* checklist */
+.ck{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.ck label{display:flex;gap:14px;align-items:flex-start;padding:16px 18px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer;font-size:15px}
+.ck input{accent-color:var(--or);width:20px;height:20px;margin-top:2px;flex:none}
+.ck small{display:block;color:var(--mut);font-size:13px}
+.ck input:checked+span{text-decoration:line-through;opacity:.55}
+/* divisor */
+.divider{background:var(--or);color:#0B0B0D;padding:34px 20px;text-align:center;border-block:6px solid #0B0B0D;box-shadow:0 0 0 2px var(--or)}
+.divider h2{margin:0;font-size:clamp(26px,5vw,48px)}
+.divider p{font-size:13px;max-width:70ch;margin:10px auto 0;font-weight:500;opacity:.85}
+/* loja */
+.store{background:#fff1;border-top:0}
+.sh{background:#000;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.sh .wrap{display:flex;align-items:center;justify-content:space-between;height:68px}
+.brand{display:flex;align-items:center;gap:12px;font:400 26px 'Bebas Neue';letter-spacing:.06em}
+.brand img{width:42px;height:42px;object-fit:contain}
+.brand .logo-fb{width:42px;height:42px;font-size:16px}
+.cartb{position:relative;background:none;border:1px solid var(--line);color:#fff;border-radius:8px;width:46px;height:46px;cursor:pointer;font-size:20px}
+.cartb span{position:absolute;top:-8px;right:-8px;background:var(--or);color:#0B0B0D;font:700 12px Inter;min-width:21px;height:21px;border-radius:11px;display:flex;align-items:center;justify-content:center}
+.cartb.bump{animation:bump .35s}
+@keyframes bump{50%{transform:scale(1.2)}}
+.prod{display:grid;grid-template-columns:1fr 1fr;gap:44px;padding:48px 0 72px;align-items:start}
+@media(max-width:820px){.prod{grid-template-columns:1fr;gap:28px}}
+.photo{aspect-ratio:4/5;background:var(--bg2);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;position:relative}
+.photo img{width:100%;height:100%;object-fit:cover}
+.shirt-fb{display:none;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;background:repeating-linear-gradient(135deg,#141418 0 22px,#1b1b21 22px 44px);text-align:center}
+.shirt-fb svg{width:62%}
+.shirt-fb p{font:400 22px 'Bebas Neue';color:var(--mut);margin-top:12px;letter-spacing:.06em}
+.badge{position:absolute;top:14px;left:14px;background:var(--or);color:#0B0B0D;font:400 18px 'Bebas Neue';padding:4px 12px;border-radius:4px;z-index:2;letter-spacing:.05em}
+.info h3{font-size:clamp(34px,5vw,50px)}
+.price{font:400 56px 'Bebas Neue';color:var(--or2);margin:14px 0 0}
+.parc{color:var(--mut);font-size:14px;margin-bottom:22px}
+.lbl{font-weight:600;font-size:14px;margin:22px 0 10px;display:flex;justify-content:space-between}
+.lbl small{color:var(--mut);font-weight:400}
+.sizes{display:flex;gap:10px;flex-wrap:wrap}
+.sz{min-width:58px;height:50px;background:var(--bg2);border:1px solid var(--line);color:#fff;border-radius:6px;font:600 16px Inter;cursor:pointer;transition:.15s}
+.sz:hover{border-color:var(--or)}
+.sz.on{background:var(--or);border-color:var(--or);color:#0B0B0D}
+.cep{display:flex;gap:10px}
+.cep input{flex:1;background:var(--bg2);border:1px solid var(--line);border-radius:6px;color:#fff;padding:14px;font:500 16px Inter;min-width:0}
+.cep input:focus{outline:none;border-color:var(--or)}
+.ship{margin-top:12px;display:grid;gap:8px}
+.ship div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 16px;border:1px solid var(--line);border-radius:8px;background:var(--bg2);font-size:14px;animation:in .3s both}
+.ship div small{color:var(--mut);display:block}
+.ship div b{color:var(--or2);white-space:nowrap}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.err{color:#ff8a8a;font-size:13px;margin-top:8px}
+.actions{display:flex;gap:12px;margin-top:28px;flex-wrap:wrap}
+.actions .btn{flex:1;min-width:180px;text-align:center}
+.fine{font-size:12px;color:var(--mut);margin-top:14px}
+/* modal */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+.ov.open{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--or);border-radius:12px;max-width:480px;width:100%;max-height:92vh;overflow:auto;padding:26px;animation:in .25s both}
+.modal h3{font-size:34px;margin-bottom:14px}
+.row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px;gap:12px}
+.row.t{font-size:18px;font-weight:700;border:0;color:var(--or2)}
+.pay{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.pay label{border:1px solid var(--line);border-radius:8px;padding:14px;text-align:center;cursor:pointer;font-weight:600;font-size:14px}
+.pay input{display:none}
+.pay label:has(input:checked){border-color:var(--or);background:rgba(255,90,0,.15)}
+.warn{background:rgba(255,90,0,.12);border-left:3px solid var(--or);padding:12px 14px;font-size:13px;border-radius:4px;margin:14px 0;color:#ffd9c2}
+.x{float:right;background:none;border:0;color:var(--mut);font-size:26px;cursor:pointer}
+.ok{text-align:center;padding:14px 0}
+.ok .chk{width:70px;height:70px;border-radius:50%;background:var(--or);color:#0B0B0D;font-size:38px;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
+footer{padding:32px 20px;text-align:center;color:var(--mut);font-size:13px;border-top:1px solid var(--line)}
+.rv{opacity:0;transform:translateY(18px);transition:.6s}
+.rv.show{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<!-- ========== PARTE 1: RELATÓRIO EXECUTIVO ========== -->
+<header class="hero"><div class="wrap">
+  <!-- SUBSTITUA ./logo.png PELA SUA LOGO -->
+  <img class="logo" src="./logo.png" alt="Logo Fogozei FC" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+  <div class="logo-fb">FOGOZEI<br>FC</div>
+  <h1>Operação Manto<br><span class="or">Fogozei FC</span></h1>
+  <p>Como transformar os 30 mil seguidores do @fogozeiofc em receita: vender o manto oficial em pré-venda, produzir só o que já foi pago e entregar no Brasil todo, com risco zero de estoque parado.</p>
+  <a class="btn" href="#loja">VER A LOJA NA PRÁTICA</a>
+  <div class="stats">
+    <div class="stat"><b>30 mil</b><span>seguidores no Instagram</span></div>
+    <div class="stat"><b>R$ 0</b><span>investido em estoque</span></div>
+    <div class="stat"><b>7 a 10 dias</b><span>de pré-venda</span></div>
+  </div>
+</div></header>
+
+<section class="alt"><div class="wrap rv">
+  <h2>O modelo: pré-venda em lote fechado</h2>
+  <p class="lead">Você abre as vendas por uma janela curta, fecha o lote e só então manda produzir. Cada camisa fabricada já tem dono e já está paga.</p>
+  <div class="grid g3">
+    <div class="card"><h3>Sem estoque parado</h3><p>Não existe "sobrou 40 camisas no armário". A quantidade produzida é exatamente a quantidade vendida.</p></div>
+    <div class="card"><h3>Caixa antes do custo</h3><p>O dinheiro entra antes da fábrica ser paga. O lucro não depende de adivinhar a demanda.</p></div>
+    <div class="card"><h3>Urgência que vende</h3><p>Prazo para comprar cria ação no Stories, no feed e no link da bio. Quem perde o lote espera o próximo.</p></div>
+  </div>
+  <div class="days">
+    <div><b>Dias 1 a 7 (ou 10)</b>Pré-venda aberta. Pagamento na hora, tamanho escolhido pelo cliente.</div>
+    <div><b>Fechamento</b>Lote fechado. Grade de tamanhos fechada com pedidos pagos.</div>
+    <div><b>Produção</b>Fábrica produz somente o que foi vendido.</div>
+    <div><b>Envio</b>Etiquetas geradas e despacho para todo o Brasil.</div>
+  </div>
+</div></section>
+
+<section><div class="wrap rv">
+  <h2>Projeção: faturamento, custo e lucro</h2>
+  <p class="lead">Simulação para lotes de 50, 100 e 200 camisas. O frete é pago pelo cliente e não entra na conta. Para testar outros números, edite <code>CUSTO</code> e <code>PRECO</code> no início do JavaScript.</p>
+  <div class="chartbox"><canvas id="chart" aria-label="Gráfico de faturamento, custo e lucro por lote" role="img"></canvas></div>
+  <div class="scroll"><table class="tbl" id="tbl"></table></div>
+</div></section>
+
+<section class="alt"><div class="wrap rv">
+  <h2>Logística para o Brasil todo</h2>
+  <p class="lead">Três caminhos possíveis. A opção B oferece a melhor combinação de margem e controle.</p>
+  <div class="grid g3" style="align-items:stretch">
+    <div class="card opt"><h3>A. Dropshipping / Print on Demand</h3><p>A fábrica imprime e envia direto ao cliente.</p>
+      <ul><li>Sem estoque e sem operação de envio</li><li class="no">Margem menor por camisa</li><li class="no">Menos controle de qualidade e de prazo</li></ul>
+      <div class="meter">Margem <i class="on"></i><i></i><i></i></div></div>
+    <div class="card opt rec"><span class="tag">RECOMENDADA</span><h3>B. Confecção + Melhor Envio / SuperFrete</h3><p>Produção em lote fechado e envio por gateway de frete.</p>
+      <ul><li>Melhor margem entre as três</li><li>Você confere a qualidade antes de enviar</li><li>O cliente paga o frete com desconto na hora da compra</li><li>Etiquetas geradas em massa</li></ul>
+      <div class="meter">Margem <i class="on"></i><i class="on"></i><i class="on"></i></div></div>
+    <div class="card opt"><h3>C. RJ Híbrido</h3><p>Ponto de retirada fixo ou motoboy local para clientes do Rio.</p>
+      <ul><li>Frete local mais barato</li><li>Entrega rápida para a base carioca</li><li class="no">Funciona só no RJ, precisa combinar com a opção B</li></ul>
+      <div class="meter">Margem <i class="on"></i><i class="on"></i><i></i></div></div>
+  </div>
+</div></section>
+
+<section><div class="wrap rv">
+  <h2>Fluxo de compra automatizado</h2>
+  <p class="lead">Nada de pedido por direct, comprovante no WhatsApp e planilha manual. O cliente faz tudo sozinho e o sistema gera a etiqueta.</p>
+  <ol class="tl">
+    <li><b>Link na bio</b><span>Cliente abre a loja</span></li>
+    <li><b>Escolhe o tamanho</b><span>P ao XG</span></li>
+    <li><b>Calcula o frete</b><span>Por CEP</span></li>
+    <li><b>Paga</b><span>Pix ou cartão na Nuvemshop/Yampi</span></li>
+    <li><b>Etiqueta gerada</b><span>Pronta para despachar</span></li>
+  </ol>
+</div></section>
+
+<section class="alt"><div class="wrap rv">
+  <h2>Checklist para o fornecedor</h2>
+  <p class="lead">Pergunte tudo isto antes de fechar. Marque conforme for respondendo.</p>
+  <div class="ck">
+    <label><input type="checkbox"><span><b>Qual o pedido mínimo?</b><small>O ideal é aceitar lotes a partir de 50 peças.</small></span></label>
+    <label><input type="checkbox"><span><b>Qual o prazo de produção?</b><small>Prazo em dias úteis, com data combinada por escrito.</small></span></label>
+    <label><input type="checkbox"><span><b>Faz envio fracionado?</b><small>Peças saindo em remessas, para não esperar o lote inteiro.</small></span></label>
+    <label><input type="checkbox"><span><b>Manda uma peça-piloto?</b><small>Aprove tecido, cor e estampa antes do lote.</small></span></label>
+    <label><input type="checkbox"><span><b>Tem grade de tamanhos flexível?</b><small>Para produzir exatamente a proporção vendida de P a XG.</small></span></label>
+    <label><input type="checkbox"><span><b>Qual a política para peças com defeito?</b><small>Troca ou reposição, e em quanto tempo.</small></span></label>
+  </div>
+</div></section>
+
+<!-- ========== DIVISOR ========== -->
+<div class="divider" id="loja">
+  <h2>PRÉVIA INTERATIVA: Como o cliente vai ver a Fogozei FC Store</h2>
+  <p>Esta é uma demonstração visual. Na operação real, a loja roda em uma plataforma pronta como Nuvemshop ou Yampi, que cuida dos pagamentos e das etiquetas automaticamente.</p>
+</div>
+
+<!-- ========== PARTE 2: LOJA ========== -->
+<div class="store">
+<div class="sh"><div class="wrap">
+  <div class="brand">
+    <!-- SUBSTITUA ./logo.png PELA SUA LOGO -->
+    <img src="./logo.png" alt="Fogozei FC" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+    <div class="logo-fb">FFC</div>
+    FOGOZEI FC STORE
+  </div>
+  <button class="cartb" id="cartBtn" aria-label="Carrinho">🛒<span id="cnt">0</span></button>
+</div></div>
+
+<div class="wrap prod">
+  <div class="photo">
+    <div class="badge">PRÉ-VENDA</div>
+    <!-- SUBSTITUA ./camisa.png PELA FOTO DA CAMISA -->
+    <img src="./camisa.png" alt="Manto Oficial Fogozei FC" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+    <div class="shirt-fb">
+      <svg viewBox="0 0 200 200" fill="none"><path d="M70 20 40 36 10 70l28 22 14-10v98h96V82l14 10 28-22-30-34-30-16c-4 14-16 22-30 22S74 34 70 20z" fill="#FF5A00" stroke="#FF7A29" stroke-width="3"/><path d="M52 82v98h96V82" stroke="#0B0B0D" stroke-width="2" opacity=".35"/><text x="100" y="118" text-anchor="middle" font-family="Bebas Neue,Impact" font-size="30" fill="#0B0B0D">FOGOZEI</text></svg>
+      <p>Foto da camisa em ./camisa.png</p>
+    </div>
+  </div>
+
+  <div class="info">
+    <h3>Manto Oficial Fogozei FC — Lote 1 (Pré-venda)</h3>
+    <div class="price" id="priceTxt"></div>
+    <div class="parc" id="parcTxt"></div>
+
+    <div class="lbl">Tamanho <small id="szMsg">Selecione um tamanho</small></div>
+    <div class="sizes" id="sizes"></div>
+
+    <div class="lbl">Calcular frete <small>Digite seu CEP</small></div>
+    <div class="cep"><input id="cep" inputmode="numeric" maxlength="9" placeholder="00000-000" aria-label="CEP"><button class="btn ghost" id="cepBtn" style="padding:12px 22px;font-size:20px">CALCULAR</button></div>
+    <div id="cepErr" class="err"></div>
+    <div class="ship" id="ship"></div>
+
+    <div class="actions">
+      <button class="btn ghost" id="addBtn">ADICIONAR AO CARRINHO</button>
+      <button class="btn" id="buyBtn">COMPRAR AGORA</button>
+    </div>
+    <p class="fine">Valores de frete simulados. Na loja real, o cálculo vem do Melhor Envio.</p>
+  </div>
+</div>
+</div>
+
+<footer>Operação Manto — proposta comercial para a Fogozei FC (@fogozeiofc)</footer>
+
+<!-- Modal checkout -->
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="modal" id="modal"></div></div>
+
+<script>
+/* ===== EDITE AQUI ===== */
+const CUSTO = 45;        // custo unitário (R$)
+const PRECO = 109.90;    // preço de venda (R$)
+const LOTES = [50, 100, 200];
+const PARCELAS = 3;      // parcelas sem juros mostradas na loja
+/* ======================= */
+const brl = n => n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+
+/* Gráfico */
+const fat = LOTES.map(q=>q*PRECO), cus = LOTES.map(q=>q*CUSTO), luc = fat.map((f,i)=>f-cus[i]);
+Chart.defaults.color='#A1A1AA'; Chart.defaults.font.family='Inter';
+new Chart(document.getElementById('chart'),{
+  type:'bar',
+  data:{labels:LOTES.map(q=>q+' camisas'),datasets:[
+    {label:'Faturamento',data:fat,backgroundColor:'#FF7A29',borderRadius:4},
+    {label:'Custo',data:cus,backgroundColor:'#52525b',borderRadius:4},
+    {label:'Lucro líquido',data:luc,backgroundColor:'#FF5A00',borderRadius:4}]},
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{labels:{color:'#F4F4F5',usePointStyle:true}},tooltip:{callbacks:{label:c=>c.dataset.label+': '+brl(c.parsed.y)}}},
+    scales:{x:{grid:{display:false}},y:{grid:{color:'#26262d'},ticks:{callback:v=>'R$ '+v/1000+' mil'}}}}
+});
+document.getElementById('tbl').innerHTML='<tr><th>Lote</th><th>Faturamento</th><th>Custo</th><th>Lucro líquido</th><th>Margem</th></tr>'+
+ LOTES.map((q,i)=>`<tr><td>${q} camisas</td><td>${brl(fat[i])}</td><td>${brl(cus[i])}</td><td class="l">${brl(luc[i])}</td><td>${Math.round(luc[i]/fat[i]*100)}%</td></tr>`).join('');
+
+/* Loja */
+document.getElementById('priceTxt').textContent=brl(PRECO);
+document.getElementById('parcTxt').textContent=`ou ${PARCELAS}x de ${brl(PRECO/PARCELAS)} sem juros · Pix com pagamento na hora`;
+let size=null, cart=0, freight=null;
+const sizesEl=document.getElementById('sizes'), msg=document.getElementById('szMsg');
+['P','M','G','GG','XG'].forEach(s=>{
+  const b=document.createElement('button');b.className='sz';b.textContent=s;
+  b.onclick=()=>{size=s;[...sizesEl.children].forEach(c=>c.classList.toggle('on',c===b));msg.textContent='Tamanho '+s;msg.style.color=''};
+  sizesEl.appendChild(b);
+});
+const needSize=()=>{if(size)return false;msg.textContent='Escolha um tamanho para continuar';msg.style.color='#ff8a8a';sizesEl.scrollIntoView({behavior:'smooth',block:'center'});return true};
+
+const cepEl=document.getElementById('cep');
+cepEl.addEventListener('input',()=>{let v=cepEl.value.replace(/\D/g,'').slice(0,8);cepEl.value=v.length>5?v.slice(0,5)+'-'+v.slice(5):v;if(v.length===8)calc()});
+document.getElementById('cepBtn').onclick=calc;
+cepEl.addEventListener('keydown',e=>{if(e.key==='Enter')calc()});
+function calc(){
+  const v=cepEl.value.replace(/\D/g,''), err=document.getElementById('cepErr'), box=document.getElementById('ship');
+  if(v.length!==8){err.textContent='Digite um CEP com 8 números.';box.innerHTML='';freight=null;return}
+  err.textContent='';
+  const r=+v[0]; // 0-1 SP/RJ próximos, 9 = mais distante (simulação)
+  const base=[0,2,5,8,10,12,14,17,20,22][r]; // simulação por região do CEP
+  const op=[
+    {n:'PAC (Correios)',d:6+Math.round(r*.9),p:18.9+base*.9},
+    {n:'SEDEX (Correios)',d:2+Math.round(r*.4),p:29.9+base*1.5},
+    {n:'Jadlog (via Melhor Envio)',d:4+Math.round(r*.6),p:15.9+base*.8}];
+  box.innerHTML=op.map((o,i)=>`<div style="animation-delay:${i*70}ms"><span>${o.n}<small>Entrega em até ${o.d} dias úteis após o envio</small></span><b>${brl(o.p)}</b></div>`).join('');
+  freight=op[0];
+}
+
+const cntEl=document.getElementById('cnt'),cartBtn=document.getElementById('cartBtn');
+function add(){cart++;cntEl.textContent=cart;cartBtn.classList.remove('bump');void cartBtn.offsetWidth;cartBtn.classList.add('bump')}
+document.getElementById('addBtn').onclick=()=>{if(!needSize())add()};
+cartBtn.onclick=()=>{if(cart)openCheckout()};
+document.getElementById('buyBtn').onclick=()=>{if(needSize())return;if(!cart)add();openCheckout()};
+
+/* Modal */
+const ov=document.getElementById('ov'),modal=document.getElementById('modal');
+function openCheckout(){
+  const q=cart,fr=freight?freight.p:0,tot=q*PRECO+fr;
+  modal.innerHTML=`<button class="x" aria-label="Fechar" onclick="closeM()">×</button><h3 id="mt">Resumo do pedido</h3>
+  <div class="row"><span>${q}× Manto Oficial Lote 1 (${size||'tamanho a escolher'})</span><b>${brl(q*PRECO)}</b></div>
+  <div class="row"><span>Frete ${freight?'('+freight.n+')':''}</span><b>${freight?brl(fr):'Calcule pelo CEP'}</b></div>
+  <div class="row t"><span>Total</span><span>${brl(tot)}</span></div>
+  <div class="pay"><label><input type="radio" name="p" checked>Pix<br><small style="font-weight:400;color:#A1A1AA">Aprovação imediata</small></label><label><input type="radio" name="p">Cartão<br><small style="font-weight:400;color:#A1A1AA">${PARCELAS}x sem juros</small></label></div>
+  <div class="warn"><b>Prazo do lote:</b> a produção começa quando a pré-venda fecha (7 a 10 dias). Depois disso, o envio sai em até 15 dias úteis. Você recebe o código de rastreio por e-mail.</div>
+  <button class="btn" style="width:100%" onclick="done()">CONFIRMAR PEDIDO</button>`;
+  ov.classList.add('open');
+}
+function done(){
+  modal.innerHTML=`<div class="ok"><div class="chk">✓</div><h3 id="mt">Pedido confirmado</h3><p style="color:#A1A1AA;margin:8px 0 20px">Isto é uma simulação. Na loja real, o pagamento seria processado e a etiqueta gerada automaticamente.</p><button class="btn" onclick="closeM(true)">VOLTAR À LOJA</button></div>`;
+}
+function closeM(reset){ov.classList.remove('open');if(reset){cart=0;cntEl.textContent=0}}
+ov.addEventListener('click',e=>{if(e.target===ov)closeM()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeM()});
+
+/* Revelar ao rolar */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('show');io.unobserve(e.target)}}),{threshold:.1});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>
